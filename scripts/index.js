@@ -25,10 +25,6 @@ const initialCards = [
   },
 ];
 
-initialCards.forEach(function (card) {
-  console.log(card.name);
-});
-
 // Funciones reutilizables para abrir/cerrar cualquier modal
 function openModal(modal) {
   modal.classList.add("popup_is-opened");
@@ -50,6 +46,27 @@ const editPopupCloseButton = editPopup.querySelector(".popup__close");
 const profileForm = document.querySelector("#edit-profile-form");
 const nameInput = profileForm.querySelector(".popup__input_type_name");
 const descriptionInput = profileForm.querySelector(".popup__input_type_description");
+
+const cardTemplate = document.querySelector("#card-template").content;
+const cardsList = document.querySelector(".cards__list");
+
+// --- Popup de nueva tarjeta ---
+const addButton = document.querySelector(".profile__add-button");
+const newCardPopup = document.querySelector("#new-card-popup");
+const newCardPopupCloseButton = newCardPopup.querySelector(".popup__close");
+
+const newCardForm = document.querySelector("#new-card-form");
+const cardNameInput = newCardForm.querySelector(".popup__input_type_card-name");
+const cardLinkInput = newCardForm.querySelector(".popup__input_type_url");
+
+const imagePopup = document.querySelector("#image-popup");
+const imagePopupImage = imagePopup.querySelector(".popup__image");
+const imagePopupCaption = imagePopup.querySelector(".popup__caption");
+const imagePopupCloseButton = imagePopup.querySelector(".popup__close");
+
+imagePopupCloseButton.addEventListener("click", function () {
+  closeModal(imagePopup);
+});
 
 function fillProfileForm() {
   nameInput.value = profileTitle.textContent;
@@ -78,3 +95,67 @@ function handleProfileFormSubmit(evt) {
 }
 
 profileForm.addEventListener("submit", handleProfileFormSubmit);
+
+function getCardElement(name = "Sin título", link = "./images/placeholder.jpg") {
+  const cardElement = cardTemplate.querySelector(".card").cloneNode(true);
+
+  const cardTitle = cardElement.querySelector(".card__title");
+  const cardImage = cardElement.querySelector(".card__image");
+  const likeButton = cardElement.querySelector(".card__like-button");
+  const deleteButton = cardElement.querySelector(".card__delete-button");
+
+  cardTitle.textContent = name;
+  cardImage.src = link;
+  cardImage.alt = name;
+
+  function handleLikeButtonClick() {
+    likeButton.classList.toggle("card__like-button_is-active");
+  }
+
+  function handleDeleteButtonClick() {
+    cardElement.remove();
+  }
+
+  function handleCardImageClick() {
+    imagePopupImage.src = link;
+    imagePopupImage.alt = name;
+    imagePopupCaption.textContent = name;
+    openModal(imagePopup);
+  }
+
+  likeButton.addEventListener("click", handleLikeButtonClick);
+  deleteButton.addEventListener("click", handleDeleteButtonClick);
+  cardImage.addEventListener("click", handleCardImageClick);
+
+  return cardElement;
+}
+function renderCard(name, link, container) {
+  const cardElement = getCardElement(name, link);
+  container.prepend(cardElement);
+}
+
+initialCards.forEach(function (cardData) {
+  renderCard(cardData.name, cardData.link, cardsList);
+});
+
+function handleOpenNewCardModal() {
+  newCardForm.reset();
+  openModal(newCardPopup);
+}
+
+addButton.addEventListener("click", handleOpenNewCardModal);
+
+newCardPopupCloseButton.addEventListener("click", function () {
+  closeModal(newCardPopup);
+});
+
+function handleCardFormSubmit(evt) {
+  evt.preventDefault();
+
+  renderCard(cardNameInput.value, cardLinkInput.value, cardsList);
+
+  closeModal(newCardPopup);
+  newCardForm.reset();
+}
+
+newCardForm.addEventListener("submit", handleCardFormSubmit);
