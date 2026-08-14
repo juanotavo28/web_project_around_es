@@ -96,7 +96,7 @@ function handleProfileFormSubmit(evt) {
 
 profileForm.addEventListener("submit", handleProfileFormSubmit);
 
-function getCardElement(name = "Sin título", link = "./images/placeholder.jpg") {
+function getCardElement({ name = "Sin título", link = "./images/placeholder.jpg" } = {}) {
   const cardElement = cardTemplate.querySelector(".card").cloneNode(true);
 
   const cardTitle = cardElement.querySelector(".card__title");
@@ -129,13 +129,13 @@ function getCardElement(name = "Sin título", link = "./images/placeholder.jpg")
 
   return cardElement;
 }
-function renderCard(name, link, container) {
-  const cardElement = getCardElement(name, link);
+function renderCard(cardData, container) {
+  const cardElement = getCardElement(cardData);
   container.prepend(cardElement);
 }
 
 initialCards.forEach(function (cardData) {
-  renderCard(cardData.name, cardData.link, cardsList);
+  renderCard(cardData, cardsList);
 });
 
 function handleOpenNewCardModal() {
@@ -152,7 +152,7 @@ newCardPopupCloseButton.addEventListener("click", function () {
 function handleCardFormSubmit(evt) {
   evt.preventDefault();
 
-  renderCard(cardNameInput.value, cardLinkInput.value, cardsList);
+  renderCard({ name: cardNameInput.value, link: cardLinkInput.value }, cardsList);
 
   closeModal(newCardPopup);
   newCardForm.reset();
