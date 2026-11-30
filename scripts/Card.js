@@ -1,9 +1,9 @@
 export default class Card {
-  constructor(data, cardSelector, handleCardImageClick) {
+  constructor(data, cardSelector, handleCardClick) {
     this._name = data.name;
     this._link = data.link;
     this._cardSelector = cardSelector;
-    this._onImageClick = onImageClick;
+    this._handleCardClick = handleCardClick;
   }
 
   _getTemplate() {
@@ -24,14 +24,12 @@ export default class Card {
     this._element = null;
   }
 
-  _handleCardImageClick() {    
-    this._onImageClick({ name: this._name, link: this._link });
-  }
-
   _setEventListeners() {
     this._likeButton.addEventListener("click", () => this._handleLikeButtonClick());
     this._deleteButton.addEventListener("click", () => this._handleDeleteButtonClick());
-    this._cardImage.addEventListener("click", () => this._handleCardImageClick());
+    this._cardImage.addEventListener("click", () =>
+      this._handleCardClick({ name: this._name, link: this._link })
+    );
   }
 
   generateCard() {
